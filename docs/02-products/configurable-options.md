@@ -33,6 +33,16 @@ When the plan places new accounts on a random server, or on the server with the 
 
 A number option (such as Number of Sites) is a field where the client types a whole number. A yes/no option (such as SSH Access) is a checkbox. The others are drop-down lists.
 
+## Show the location on the order form
+
+For a product with a WP Cloud plan, the **Show Location On Order Form** button creates a drop-down custom field named **Location** on the product. The module reads the locations (datacenters) from the PanelAlpha server of the plan and lists them as the options of the field. The field is required and shown on the order form.
+
+If you select the button again and the field already has real options, the module keeps it as it is. It does not overwrite options you changed.
+
+Earlier module versions could create the field with empty options. To repair such a field, select the button again. The module fills the empty field with the locations of the server. Other settings of the field stay the same.
+
+If the module cannot read the locations, it shows an error. See [Troubleshooting](../04-troubleshooting/common-problems.md).
+
 ## Number of sites and trials
 
 If the product has a **Number of Sites** option, also look at **Automatically set number of sites** in the product settings. See [Trial upgrades](trial-upgrades.md).
