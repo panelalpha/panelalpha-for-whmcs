@@ -185,12 +185,17 @@ class PanelAlphaApi
 
     public function getPlan(int $id): array
     {
+        $plan = \CreateAccountProvisioningFixture::$planPayload;
+        if ($plan !== null) {
+            return $plan + ['id' => $id];
+        }
+
         return ['id' => $id, 'server_group_id' => null];
     }
 
     public function getServers(?int $serverGroupId = null): array
     {
-        return [];
+        return \CreateAccountProvisioningFixture::$serversPayload;
     }
 
     public function createService(
@@ -221,6 +226,15 @@ class LocalApi
 }
 
 namespace WHMCS\Module\Server\PanelAlpha;
+
+// The stub Helper below takes the real Helper's name, so load the real class as
+// RealHelper. Then the Location rules in the tests are the production code, not a copy.
+eval(preg_replace(
+    ['/^<\\?php\\s*/', '/^class Helper\\b/m'],
+    ['', 'class RealHelper'],
+    (string) file_get_contents(dirname(__DIR__, 2) . '/modules/servers/panelalpha/lib/Helper.php'),
+    1
+));
 
 class Helper
 {
@@ -254,9 +268,14 @@ class Helper
         return $params['configoptions'] ?? [];
     }
 
-    public static function getServerLocation(array $params, array $servers): ?int
+    public static function getServerLocation(array $params, ?array $servers = null): ?int
     {
-        return null;
+        return RealHelper::getServerLocation($params, $servers);
+    }
+
+    public static function filterServerLocationForPlan(?int $serverId, array $plan): ?int
+    {
+        return RealHelper::filterServerLocationForPlan($serverId, $plan);
     }
 
     public static function generateSecurePassword(int $length = 16): string

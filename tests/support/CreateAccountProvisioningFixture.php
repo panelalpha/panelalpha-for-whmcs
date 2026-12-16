@@ -23,6 +23,16 @@ class CreateAccountProvisioningFixture
     /** @var array<string, array<string, mixed>> */
     public static array $userByEmailPayload = [];
 
+    /**
+     * Plan the stub API returns. Null keeps the old plan without a server group.
+     *
+     * @var array<string, mixed>|null
+     */
+    public static ?array $planPayload = null;
+
+    /** @var list<array<string, mixed>> */
+    public static array $serversPayload = [];
+
     public static function reset(): void
     {
         self::$service = null;
@@ -32,6 +42,8 @@ class CreateAccountProvisioningFixture
         self::$trialServicePayload = [];
         self::$userByIdPayload = [];
         self::$userByEmailPayload = [];
+        self::$planPayload = null;
+        self::$serversPayload = [];
     }
 
     public static function getCustomFieldValue(int $serviceId, string $fieldName): ?string
