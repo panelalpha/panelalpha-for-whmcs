@@ -176,4 +176,17 @@ class PlanLocationHelperTest extends TestCase
     {
         $this->assertSame($expected, Helper::filterServerLocationForPlan($serverId, $plan));
     }
+
+    /**
+     * Location choices come only from the plan's group, so the config must not hold
+     * sample values that the generate hook could write again.
+     */
+    public function testServerLocationConfigHasNoSampleOptions()
+    {
+        $field = Helper::getConfig('configurable-options.server_location');
+
+        $this->assertIsArray($field);
+        $this->assertArrayNotHasKey('options', $field);
+        $this->assertSame('server_location|Location', $field['name']);
+    }
 }
