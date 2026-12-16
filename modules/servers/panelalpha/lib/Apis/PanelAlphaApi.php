@@ -580,18 +580,30 @@ class PanelAlphaApi
     }
 
     /**
-     * Get an SSO URL to the control panel of a server account, acting as the user.
+     * Get an SSO URL to the control panel of a server account.
+     *
+     * Calls the admin route first. A 1.x panel has no such route and answers 404. Only then, and only
+     * when a user ID is known, the old user route is called with the X-PanelAlpha-User header.
      *
      * @param int $serverAccountId
-     * @param int $userId PanelAlpha user ID.
+     * @param int|null $userId PanelAlpha user ID, used only for the fallback to 1.x panels.
      * @return array
      * @throws Exception
      */
-    public function getControlPanelSsoUrl(int $serverAccountId, int $userId): array
+    public function getControlPanelSsoUrl(int $serverAccountId, ?int $userId): array
     {
         $endpoint = 'server-accounts/' . $serverAccountId . '/control-panel-sso-url';
         $method = 'POST';
         $this->request->setAction(__FUNCTION__);
+
+        try {
+            return $this->request->call($method, $endpoint);
+        } catch (Exception $e) {
+            if ($e->getCode() !== 404 || $userId === null) {
+                throw $e;
+            }
+        }
+
         return $this->request->callUserApi($method, $endpoint, [], $userId);
     }
 

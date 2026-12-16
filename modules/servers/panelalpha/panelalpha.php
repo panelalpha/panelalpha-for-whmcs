@@ -789,10 +789,19 @@ function panelalpha_AdminServicesTabFields($params): array
             $service = Service::find($params['serviceid']);
             $server = $service->serverModel;
             $userId = Helper::getCustomField($service->id, 'User ID');
+            $panelAlphaServiceId = Helper::getCustomField($service->id, 'Service ID');
             $accountId = (int) $_REQUEST['account_id'];
 
             $api = PanelAlphaApi::fromModel($server);
-            $result = $api->getControlPanelSsoUrl($accountId, $userId);
+
+            // The admin route does not know the client, so only accounts of this service are allowed.
+            $panelAlphaService = $panelAlphaServiceId ? $api->getService((int) $panelAlphaServiceId) : [];
+            if (!Helper::serviceHasServerAccount($panelAlphaService['server_accounts'] ?? [], $accountId)) {
+                echo 'PanelAlpha: this hosting account does not belong to the service.';
+                exit();
+            }
+
+            $result = $api->getControlPanelSsoUrl($accountId, $userId !== null ? (int) $userId : null);
 
             if (!empty($result['url'])) {
                 header("Location: {$result['url']}");
@@ -823,10 +832,9 @@ function panelalpha_AdminServicesTabFields($params): array
         $api = PanelAlphaApi::fromModel($server);
         $panelAlphaService = $api->getService($panelAlphaServiceId);
 
-        $serverType = $panelAlphaService['plan']['server_type'] ?? null;
-        $supportedTypes = ['cpanel', 'directadmin', 'plesk'];
-        $serverAccounts = $panelAlphaService['server_accounts'] ?? [];
-        $showHostingSSO = in_array($serverType, $supportedTypes, true) && !empty($serverAccounts);
+        // Each account has its own server type; the plan's server type is not the rule.
+        $serverAccounts = Helper::filterControlPanelAccounts($panelAlphaService['server_accounts'] ?? []);
+        $showHostingSSO = !empty($serverAccounts);
     } catch (Exception $e) {
         $serverAccounts = [];
         $showHostingSSO = false;
