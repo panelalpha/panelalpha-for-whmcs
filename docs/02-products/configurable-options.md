@@ -29,7 +29,7 @@ Which of these you get depends on the plan.
 | Access and network | SSH Access, Dedicated IPv4, Dedicated IPv6, Read Rate Limit, Write Rate Limit |
 | Plan and package | WHM Package, Package, Hosting Plan |
 
-When the plan places new accounts on a random server, or on the server with the fewest accounts, the **Location** option lists the servers of the plan's server group. In other cases it is created with sample values that you replace with your own.
+When the plan places new accounts on a server of its server group (a random server, the server with the fewest accounts, or the server with the lowest load), the **Location** option lists the servers of that group. A plan with a specific server, or with no server group, gets no **Location** option. When a client chooses a location, the service is created on that server instead of the server the plan's rule would pick. If you change the plan's server group, select **Generate Configurable Options** again to update the list. Servers that are no longer in the group are hidden, not deleted.
 
 A number option (such as Number of Sites) is a field where the client types a whole number. A yes/no option (such as SSH Access) is a checkbox. The others are drop-down lists.
 

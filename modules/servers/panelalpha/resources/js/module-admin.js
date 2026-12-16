@@ -67,7 +67,7 @@
 			if (serverGroupName) {
 				$('#server-group').html(serverGroupName);
 			} else {
-				$('#server-group').html(getLangText(`aa.product.server_group.name.all`));
+				$('#server-group').html(getLangText(`aa.product.server_group.all`));
 			}
 
 			const serverAssignRule = selectedOption.data('server_assign_rule');

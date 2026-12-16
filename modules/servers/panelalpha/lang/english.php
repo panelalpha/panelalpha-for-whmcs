@@ -101,6 +101,8 @@ $_LANG['aa']['product']['assign_rule']['name']['random'] = 'Random Server';
 $_LANG['aa']['product']['assign_rule']['description']['random'] = 'Service will be set up on custom server selected from the specified server group.';
 $_LANG['aa']['product']['assign_rule']['name']['least_accounts'] = 'Least Accounts';
 $_LANG['aa']['product']['assign_rule']['description']['least_accounts'] = 'Service will be set up on the server with the smallest number of accounts among the specified group of servers.';
+$_LANG['aa']['product']['assign_rule']['name']['least_load'] = 'Least Load';
+$_LANG['aa']['product']['assign_rule']['description']['least_load'] = 'Service will be set up on the server with the lowest RAM and CPU usage among the specified group of servers.';
 
 $_LANG['aa']['product']['module_settings']['product_settings']['title'] = 'Product Settings';
 $_LANG['aa']['product']['module_settings']['product_settings']['automatic_instance_provisioning']['title'] = 'Automatic Instance Provisioning';
