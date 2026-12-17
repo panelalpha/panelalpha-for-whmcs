@@ -37,6 +37,12 @@ Bills usage on top of the product price. Available metrics: active WordPress ins
 
 The WHMCS **Require Domain** option is hidden for PanelAlpha products. Whether a client gives a domain when ordering depends on the onboarding type of the PanelAlpha plan.
 
+- **Advanced** onboarding: the order form always asks for a domain.
+- **Simple** onboarding: the order form asks for a domain only when the plan is set to ask for one.
+- No domain field when **Automatic Instance Provisioning** is off.
+
+The module reads this when you save the product. After you change the plan's onboarding in PanelAlpha, open the product's **Module Settings** tab and select **Save Changes**.
+
 ## Troubleshooting
 
 **Module Settings asks me to set up a connection to PanelAlpha.**

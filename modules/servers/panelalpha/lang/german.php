@@ -20,6 +20,10 @@ $_LANG['aa']['product']['module_settings']['plan_settings']['email_server']['tit
 $_LANG['aa']['product']['module_settings']['mode']['basic'] = 'Zu Basis-Modus wechseln';
 $_LANG['aa']['product']['module_settings']['mode']['advanced'] = 'Zu Erweiterten Modus wechseln';
 
+$_LANG['aa']['product']['onboarding']['name']['simple'] = 'Einfach';
+$_LANG['aa']['product']['onboarding']['description']['simple'] = 'Der schnellste Weg für Kunden, mit ihrer Website zu beginnen: wenige Schritte, eine optionale Onboarding-Lösung (zum Beispiel Extendify) und eine Aktion nach dem Erstellen der Seite. Das Bestellformular fragt nur nach einer Domain, wenn der Plan dies vorsieht.';
+$_LANG['aa']['product']['onboarding']['name']['advanced'] = 'Erweitert';
+$_LANG['aa']['product']['onboarding']['description']['advanced'] = 'Das vollständige WordPress-Installationsformular mit Theme-Auswahl und allen Einstellungen (Sprache, Datenbank und Admin-Daten). Das Bestellformular fragt immer nach einer Domain.';
 $_LANG['aa']['product']['onboarding']['name']['quick'] = 'Schnell';
 $_LANG['aa']['product']['onboarding']['description']['quick'] = 'Optimiert für die Benutzererfahrung, ähnlich wie bei beliebten Website-Baukästen. Nach dem Kauf eines einfachen Plans ohne Domain wird dem Benutzer eine schnelle Auswahl eines Themes und eines Webseitennamens präsentiert. Die Webseite wird dann unter einer temporären Subdomain erstellt, die später mit einer einfachen CNAME-Einrichtung geändert werden kann.';
 $_LANG['aa']['product']['onboarding']['name']['standard'] = 'Standard';
