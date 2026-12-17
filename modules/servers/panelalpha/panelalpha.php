@@ -381,6 +381,10 @@ function panelalpha_CreateAccount(array $params): string
 
         $instanceLimit = Helper::getInstanceLimit($params);
         $serverLocation = Helper::getServerLocation($params, $servers);
+        // Send only a server of the plan's group. An old product option or a location
+        // label can point at another server, and the panel would use it. With null
+        // the panel's plan rule places the service.
+        $serverLocation = Helper::filterServerLocationForPlan($serverLocation, $plan);
         $hostingAccountConfig = Helper::getHostingAccountConfig($params);
 
         $panelAlphaService = $api->createService($panelAlphaUser['id'], $planId, $instanceLimit, $serverLocation, $hostingAccountConfig);

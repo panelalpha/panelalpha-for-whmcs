@@ -385,32 +385,48 @@ add_hook('AdminProductConfigFields', 1, function ($params) {
             $optionName = $field['name'] ?? $configurableOptionName;
             $optionType = $field['type'] ?? 1;
 
+            $optionValues = [
+                'qtyminimum' => 0,
+                'qtymaximum' => 0,
+                'order' => 0,
+            ];
+            if ($configurableOptionName === 'server_location') {
+                // An earlier run may have hidden Location when the plan did not offer it.
+                $optionValues['hidden'] = 0;
+            }
+
             $configurableOption = $configurableOptionGroup->configurableOptions()->updateOrCreate(
                 [
                     'optionname' => $optionName,
                     'optiontype' => $optionType,
                 ],
-                [
-                    'qtyminimum' => 0,
-                    'qtymaximum' => 0,
-                    'order' => 0,
-                ]
+                $optionValues
             );
 
-            if (
-                $configurableOptionName === 'server_location'
-                && ($selectedPlan['server_assign_rule'] === 'random' || $selectedPlan['server_assign_rule'] === 'least_accounts')
-            ) {
-                foreach ($selectedPlan['hosting_server_group']['servers'] as $server) {
+            if ($configurableOptionName === 'server_location') {
+                // Location choices are the servers of the plan's group, for every rule
+                // that lets the client pick a server.
+                $currentSubOptionNames = Helper::getServerLocationSubOptionNames($selectedPlan);
+                foreach ($currentSubOptionNames as $subOptionName) {
                     $configurableOption->options()->updateOrCreate(
                         [
-                            'optionname' => $server['id'] . '|' . $server['name'],
+                            'optionname' => $subOptionName,
                         ],
                         [
                             'sortorder' => 0,
                             'hidden' => 0,
                         ]
                     );
+                }
+
+                // Hide old choices (sample values, renamed or removed servers). Services
+                // point at sub option IDs, so they are hidden, never deleted.
+                $existingSubOptionNames = $configurableOption->options()->pluck('optionname')->all();
+                $staleSubOptionNames = Helper::getStaleSubOptionNames($existingSubOptionNames, $currentSubOptionNames);
+                if ($staleSubOptionNames !== []) {
+                    $configurableOption->options()
+                        ->whereIn('optionname', $staleSubOptionNames)
+                        ->update(['hidden' => 1]);
                 }
             } elseif (isset($field['options'])) {
                 foreach ($field['options'] as $option) {
@@ -424,6 +440,20 @@ add_hook('AdminProductConfigFields', 1, function ($params) {
                         ]
                     );
                 }
+            }
+        }
+
+        if (!in_array('server_location', $selectedPlan['configurable_options'], true)) {
+            // The plan does not offer Location (specific server, or no servers in its
+            // group), so hide an old Location option and its choices. Look it up by the
+            // config name: geo_affinity uses the same "Location" label.
+            $locationField = Helper::getConfig('configurable-options.server_location');
+            $locationOptions = $configurableOptionGroup->configurableOptions()
+                ->where('optionname', $locationField['name'])
+                ->get();
+            foreach ($locationOptions as $locationOption) {
+                $locationOption->update(['hidden' => 1]);
+                $locationOption->options()->update(['hidden' => 1]);
             }
         }
     }

@@ -6,7 +6,8 @@
  *
  * - name:    WHMCS option name in "key|Label" format.
  * - type:    WHMCS option type: 1 = dropdown, 2 = radio, 3 = yes/no, 4 = quantity.
- * - options: Sub options, each in "value|Label" format (or only a label).
+ * - options: Sub options, each in "value|Label" format (or only a label). Optional:
+ *            server_location has none, its choices are the servers of the plan's group.
  *
  * @return array<string, array{name: string, type?: int, options?: string[]}>
  */
@@ -14,10 +15,6 @@ return [
     'server_location' => [
         'name' => 'server_location|Location',
         'type' => 1,
-        'options' => [
-            '1|Location 1',
-            '2|Location 2',
-        ],
     ],
     'sites' => [
         'name' => 'sites|Number of Sites',

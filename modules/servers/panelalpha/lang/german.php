@@ -79,6 +79,8 @@ $_LANG['aa']['product']['assign_rule']['name']['random'] = 'Zufälliger Server';
 $_LANG['aa']['product']['assign_rule']['description']['random'] = 'Dienst wird auf einem benutzerdefinierten Server eingerichtet, der aus der angegebenen Servergruppe ausgewählt wird.';
 $_LANG['aa']['product']['assign_rule']['name']['least_accounts'] = 'Wenigste Konten';
 $_LANG['aa']['product']['assign_rule']['description']['least_accounts'] = 'Dienst wird auf dem Server mit der geringsten Anzahl von Konten innerhalb der angegebenen Servergruppe eingerichtet.';
+$_LANG['aa']['product']['assign_rule']['name']['least_load'] = 'Geringste Auslastung';
+$_LANG['aa']['product']['assign_rule']['description']['least_load'] = 'Der Dienst wird auf dem Server mit der geringsten RAM- und CPU-Auslastung in der angegebenen Servergruppe eingerichtet.';
 
 $_LANG['aa']['addon']['module_settings']['plugin_automation']['install and activate'] = 'Installieren und Aktivieren';
 $_LANG['aa']['addon']['module_settings']['plugin_automation']['only install'] = 'Nur Installieren';

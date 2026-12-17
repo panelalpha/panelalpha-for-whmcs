@@ -374,7 +374,7 @@ class Helper
                 ...$configurableOptions,
                 'sites',
             ];
-            if ($plan['server_assign_rule'] !== 'specific_server') {
+            if (self::planOffersServerLocation($plan)) {
                 $availableConfigurableOptions[] = 'server_location';
             }
 
@@ -579,6 +579,126 @@ class Helper
             $resolved = self::resolveServerLocationFromLabel($value, $servers);
             if ($resolved !== null) {
                 return $resolved;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the servers a plan can offer as Location.
+     *
+     * The decision uses the plan's server group, not a list of rule names, so a new
+     * group rule (for example least_load) gets real servers too. A specific_server
+     * plan always places the service on its own server, so it offers no choice.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return list<array{id: int, name: string}> Empty when the plan offers no Location.
+     */
+    public static function getPlanLocationServers(array $plan): array
+    {
+        if (($plan['server_assign_rule'] ?? null) === 'specific_server') {
+            return [];
+        }
+
+        $group = $plan['hosting_server_group'] ?? null;
+        if (!is_array($group)) {
+            return [];
+        }
+
+        $servers = $group['servers'] ?? null;
+        if (!is_array($servers)) {
+            return [];
+        }
+
+        $locationServers = [];
+        foreach ($servers as $server) {
+            if (!is_array($server)) {
+                continue;
+            }
+
+            $id = $server['id'] ?? null;
+            if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+                continue;
+            }
+
+            $id = (int) $id;
+            if ($id <= 0) {
+                continue;
+            }
+
+            $locationServers[] = [
+                'id' => $id,
+                'name' => (string) ($server['name'] ?? ''),
+            ];
+        }
+
+        return $locationServers;
+    }
+
+    /**
+     * Whether the plan offers the Location configurable option.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return bool
+     */
+    public static function planOffersServerLocation(array $plan): bool
+    {
+        return self::getPlanLocationServers($plan) !== [];
+    }
+
+    /**
+     * Get the Location sub option names for a plan, in "id|name" format.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return list<string>
+     */
+    public static function getServerLocationSubOptionNames(array $plan): array
+    {
+        return array_map(
+            static fn (array $server) => $server['id'] . '|' . $server['name'],
+            self::getPlanLocationServers($plan)
+        );
+    }
+
+    /**
+     * Get the sub option names that are no longer current.
+     *
+     * Used to hide old choices (sample values, renamed or removed servers). WHMCS
+     * services point at sub option IDs, so these are hidden, never deleted.
+     *
+     * @param list<string> $existingNames
+     * @param list<string> $currentNames
+     * @return list<string>
+     */
+    public static function getStaleSubOptionNames(array $existingNames, array $currentNames): array
+    {
+        return array_values(array_filter(
+            $existingNames,
+            static fn ($name) => !in_array($name, $currentNames, true)
+        ));
+    }
+
+    /**
+     * Keep a chosen server ID only when the plan offers it as Location.
+     *
+     * The panel uses a known server ID even when it is not in the plan's group, so an
+     * ID from an old product option or a location label must be dropped here. With
+     * null the panel's plan rule picks the server.
+     *
+     * @param int|null $serverId
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return int|null
+     */
+    public static function filterServerLocationForPlan(?int $serverId, array $plan): ?int
+    {
+        if ($serverId === null) {
+            return null;
+        }
+
+        foreach (self::getPlanLocationServers($plan) as $server) {
+            if ($server['id'] === $serverId) {
+                return $serverId;
             }
         }
 

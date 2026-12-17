@@ -88,7 +88,7 @@
             {else}
               <div id="server" class="plan-settings-cell-value" style="margin-bottom: 6px;">
                 <span class="plan-settings">{{$LANG['aa']['product']['module_settings']['plan_settings']['server_group']['title']}}:</span>
-                <span id="server-group">{{$LANG['aa']['product']['assign_rule']['all_servers']}}</span>
+                <span id="server-group">{{$LANG['aa']['product']['server_group']['all']}}</span>
                 <span style="margin-left: 4px;">
                   <span>(</span>
                   <span>{{$LANG['aa']['product']['assign_rule']['text']}}:</span>
