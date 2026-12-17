@@ -48,11 +48,13 @@
       <div class="pa-form-row">
         <div class="pa-form-control pa-form-control--full">
 
-          <input type="hidden" name="configoption[6]" value=""/>
+          <!-- ONBOARDING METHOD (the plan's key, for example "simple" or "advanced") -->
+          <input type="hidden" name="configoption[6]" id="onboarding-method"
+                 value="{$selectedPlan['config']['onboarding']['method']}"/>
 
           <!-- ASK FOR DOMAIN ON ONBOARDING -->
           <input type="hidden" name="configoption[7]" id="onboarding-ask-for-domain"
-                 value="{$selectedPlan['config']['onboarding']['ask_for_domain']}"/>
+                 value="{if $selectedPlan['config']['onboarding']['ask_for_domain']}on{/if}"/>
 
           <!-- ADVANCED MODE STATE -->
           <input type="hidden" name="configoption[11]" id="advanced-mode-state"

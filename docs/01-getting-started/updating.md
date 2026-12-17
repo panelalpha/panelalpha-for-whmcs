@@ -18,6 +18,7 @@ Read the notes below for the version you install before you update.
 - **Repair step: generate the configurable options again.** On every PanelAlpha product that has a **Location** option, open the **Module Settings** tab and select **Generate Configurable Options** once. The sample values `Location 1` and `Location 2`, servers that are no longer in the plan's server group, and choices you added by hand are hidden. Nothing is deleted. See [Configurable options](../02-products/configurable-options.md).
 - **No Location for a specific server or no server group.** A plan with a specific server, or with no server group, no longer offers **Location**. Generating the configurable options again hides it.
 - **Locations outside the server group are ignored.** When a service is created, a **Location** that is not a server of the plan's server group is ignored, and the plan's rule picks the server. This also applies to Location choices you added by hand, and to a plan with no server group: the plan's rule picks the server, so a chosen location is not used.
+- **Plans with Simple or Advanced onboarding show correctly.** **Plan Settings** now names the plan's onboarding (**Simple** or **Advanced**) and shows its description. **Repair step:** open the **Module Settings** tab of every PanelAlpha product and select **Save Changes** once, so the order form shows the domain field again where the plan needs it. See [Domain field](../02-products/products.md#domain-field).
 
 ## Version 1.7.0
 
