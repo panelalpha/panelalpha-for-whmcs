@@ -461,18 +461,33 @@ add_hook('AdminProductConfigFields', 1, function ($params) {
             $serverId = $servers[0]['id'];
         }
 
-        $serverConfig = $api->getServerConfig($serverId);
-
-        if (empty($serverConfig['geo_affinity'])) {
-            return;
+        try {
+            $serverConfig = $api->getServerConfig($serverId);
+        } catch (\Throwable $e) {
+            throw new Exception(sprintf(
+                'Could not read the locations of PanelAlpha server #%d: %s',
+                $serverId,
+                $e->getMessage()
+            ));
         }
 
-        $options = [];
-        foreach ($serverConfig['geo_affinity'] as $option) {
-            $options[] = $option['value'] . '|' . str_replace(',', '', $option['text']);
+        $options = Helper::geoAffinityOptions($serverConfig);
+        if ($options === []) {
+            throw new Exception(sprintf('PanelAlpha server #%d offers no locations for the order form.', $serverId));
         }
 
-        if (CustomField::where('type', 'product')->where('relid', $product->id)->where('fieldname', 'location|Location')->first()) {
+        $field = CustomField::where('type', 'product')
+            ->where('relid', $product->id)
+            ->where('fieldname', 'location|Location')
+            ->first();
+
+        if ($field) {
+            // Keep a field that already has real options; repair one with empty options.
+            if (Helper::hasRealDropdownOption((string) $field->fieldoptions)) {
+                return;
+            }
+            $field->fieldoptions = implode(',', $options);
+            $field->save();
             return;
         }
 

@@ -641,4 +641,71 @@ class Helper
 
         return array_map([self::class, 'normalizeConfigurableOptionValue'], $filtered);
     }
+
+    /**
+     * Location options for a WP Cloud product, built from the server config answer.
+     *
+     * Accepts the Engine answer (`{enabled, data: [{text, value}]}`), a flat list of items,
+     * or anything else (empty list). Returns "<value>|<text>" strings in server order.
+     *
+     * @param array<string, mixed> $serverConfig
+     * @return string[]
+     */
+    public static function geoAffinityOptions(array $serverConfig): array
+    {
+        $geoAffinity = $serverConfig['geo_affinity'] ?? null;
+        if (!is_array($geoAffinity)) {
+            return [];
+        }
+
+        if (array_key_exists('data', $geoAffinity)) {
+            if (($geoAffinity['enabled'] ?? null) === false) {
+                return [];
+            }
+            $items = $geoAffinity['data'];
+            if (!is_array($items)) {
+                return [];
+            }
+        } else {
+            $items = $geoAffinity;
+        }
+
+        $options = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $value = $item['value'] ?? null;
+            $text = $item['text'] ?? null;
+            if (!is_string($value) || !preg_match('/^[a-z]{3}$/i', $value)) {
+                continue;
+            }
+            if (!is_string($text)) {
+                continue;
+            }
+            $text = trim(str_replace(',', '', $text));
+            if ($text === '') {
+                continue;
+            }
+            $options[] = $value . '|' . $text;
+        }
+
+        return $options;
+    }
+
+    /**
+     * True when a WHMCS dropdown "Options" string holds at least one entry with a real value.
+     * An entry is "value|label" or just "value"; "|,|" is not real.
+     */
+    public static function hasRealDropdownOption(string $fieldOptions): bool
+    {
+        foreach (explode(',', $fieldOptions) as $entry) {
+            $value = trim(explode('|', $entry, 2)[0]);
+            if ($value !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

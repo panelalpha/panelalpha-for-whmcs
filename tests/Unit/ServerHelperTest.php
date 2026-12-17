@@ -131,4 +131,63 @@ class ServerHelperTest extends TestCase
         $this->assertArrayNotHasKey('location', $config);
         $this->assertSame('ams', $config['geo_affinity']);
     }
+
+    /**
+     * @dataProvider geoAffinityOptionsProvider
+     */
+    public function testGeoAffinityOptions(array $serverConfig, array $expected)
+    {
+        $this->assertSame($expected, Helper::geoAffinityOptions($serverConfig));
+    }
+
+    public static function geoAffinityOptionsProvider(): array
+    {
+        $ams = ['text' => 'Amsterdam NL', 'value' => 'ams'];
+        $bur = ['text' => 'Los Angeles, CA, USA', 'value' => 'bur'];
+        $both = ['ams|Amsterdam NL', 'bur|Los Angeles CA USA'];
+
+        return [
+            'engine shape' => [['geo_affinity' => ['enabled' => true, 'data' => [$ams, $bur]]], $both],
+            'flat list' => [['geo_affinity' => [$ams, $bur]], $both],
+            'disabled' => [['geo_affinity' => ['enabled' => false, 'data' => [$ams]]], []],
+            'empty data' => [['geo_affinity' => ['enabled' => true, 'data' => []]], []],
+            'null data' => [['geo_affinity' => ['enabled' => true, 'data' => null]], []],
+            'key missing' => [['whm_package' => [['text' => 'Premium', 'value' => 'premium']]], []],
+            'engine empty array' => [['geo_affinity' => []], []],
+            'not an array' => [['geo_affinity' => 'ams'], []],
+            'item without value' => [['geo_affinity' => [['text' => 'X'], $ams]], ['ams|Amsterdam NL']],
+            'item without text' => [['geo_affinity' => [['value' => 'bur'], $ams]], ['ams|Amsterdam NL']],
+            'empty text' => [['geo_affinity' => [['text' => '  ', 'value' => 'bur'], $ams]], ['ams|Amsterdam NL']],
+            'text only commas' => [['geo_affinity' => [['text' => ' , ', 'value' => 'bur'], $ams]], ['ams|Amsterdam NL']],
+            'non array item' => [['geo_affinity' => ['ams', null, 5, $ams]], ['ams|Amsterdam NL']],
+            'long value' => [['geo_affinity' => [['text' => 'Amst', 'value' => 'amst'], $ams]], ['ams|Amsterdam NL']],
+            'value with comma' => [['geo_affinity' => [['text' => 'AB', 'value' => 'a,b'], $ams]], ['ams|Amsterdam NL']],
+            'non string value' => [['geo_affinity' => [['text' => 'AB', 'value' => 123], $ams]], ['ams|Amsterdam NL']],
+            'commas removed from text' => [
+                ['geo_affinity' => [$bur]],
+                ['bur|Los Angeles CA USA'],
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider hasRealDropdownOptionProvider
+     */
+    public function testHasRealDropdownOption(string $options, bool $expected)
+    {
+        $this->assertSame($expected, Helper::hasRealDropdownOption($options));
+    }
+
+    public static function hasRealDropdownOptionProvider(): array
+    {
+        return [
+            'empty' => ['', false],
+            'single pipe' => ['|', false],
+            'pipes and comma' => ['|,|', false],
+            'with spaces' => [' | , |', false],
+            'value and text' => ['ams|Amsterdam NL', true],
+            'empty entry then real' => ['|,ams|Amsterdam NL', true],
+            'plain text' => ['Amsterdam', true],
+        ];
+    }
 }
