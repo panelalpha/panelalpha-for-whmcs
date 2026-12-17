@@ -220,8 +220,8 @@ class Request
             $this->log();
             $this->processResponse();
         } catch (\Exception $e) {
-            // Callers get a plain \Exception that carries only the message.
-            throw new \Exception($e->getMessage());
+            // Callers get a plain \Exception that carries the message and the HTTP status as code.
+            throw new \Exception($e->getMessage(), (int) $e->getCode());
         }
 
         return $response;
@@ -281,22 +281,23 @@ class Request
      * Throw when the last response has a non-2xx status code.
      *
      * @return void
-     * @throws \Exception With the API error message when the response has one.
+     * @throws \Exception With the API error message when the response has one. The code is the HTTP status.
      */
     protected function processResponse(): void
     {
-        if ($this->curl->getLastHttpCode() === 401) {
-            throw new \Exception('Unauthenticated');
+        $httpCode = $this->curl->getLastHttpCode();
+
+        if ($httpCode === 401) {
+            throw new \Exception('Unauthenticated', $httpCode);
         }
 
-        $httpCode = $this->curl->getLastHttpCode();
         if ($httpCode < 200 || $httpCode > 299) {
             // Error pages from a proxy (e.g. an HTML 502) are not JSON.
             $body = json_decode((string) ($this->curl->getLastCall()['response'] ?? ''), true);
             if (is_array($body) && isset($body['message'])) {
-                throw new \Exception($body['message']);
+                throw new \Exception($body['message'], $httpCode);
             }
-            throw new \Exception('Request failed (HTTP ' . $httpCode . ')');
+            throw new \Exception('Request failed (HTTP ' . $httpCode . ')', $httpCode);
         }
     }
 

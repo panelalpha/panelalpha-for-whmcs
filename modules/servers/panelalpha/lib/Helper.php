@@ -158,6 +158,60 @@ class Helper
     }
 
     /**
+     * Server types that have a control panel login (cPanel, DirectAdmin, Plesk).
+     *
+     * @var string[]
+     */
+    public const CONTROL_PANEL_SERVER_TYPES = ['cpanel', 'directadmin', 'plesk'];
+
+    /**
+     * Keep only the hosting accounts that sit on a control panel server.
+     *
+     * @param array $serverAccounts The "server_accounts" list of a PanelAlpha service.
+     * @return array Re-indexed list.
+     */
+    public static function filterControlPanelAccounts(array $serverAccounts): array
+    {
+        return array_values(array_filter($serverAccounts, static function ($account) {
+            return is_array($account)
+                && in_array($account['type'] ?? null, self::CONTROL_PANEL_SERVER_TYPES, true);
+        }));
+    }
+
+    /**
+     * Check that a value is an http or https address, safe to open with a redirect.
+     *
+     * @param mixed $url
+     * @return bool
+     */
+    public static function isWebUrl($url): bool
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+
+        return in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    }
+
+    /**
+     * Check that a hosting account belongs to the PanelAlpha service.
+     *
+     * @param array $serverAccounts The "server_accounts" list of a PanelAlpha service.
+     * @param int $accountId
+     * @return bool
+     */
+    public static function serviceHasServerAccount(array $serverAccounts, int $accountId): bool
+    {
+        foreach ($serverAccounts as $account) {
+            if (is_array($account) && isset($account['id']) && (int) $account['id'] === $accountId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Save an addon custom field value.
      *
      * @param int $addonId
