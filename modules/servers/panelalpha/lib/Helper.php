@@ -158,6 +158,60 @@ class Helper
     }
 
     /**
+     * Server types that have a control panel login (cPanel, DirectAdmin, Plesk).
+     *
+     * @var string[]
+     */
+    public const CONTROL_PANEL_SERVER_TYPES = ['cpanel', 'directadmin', 'plesk'];
+
+    /**
+     * Keep only the hosting accounts that sit on a control panel server.
+     *
+     * @param array $serverAccounts The "server_accounts" list of a PanelAlpha service.
+     * @return array Re-indexed list.
+     */
+    public static function filterControlPanelAccounts(array $serverAccounts): array
+    {
+        return array_values(array_filter($serverAccounts, static function ($account) {
+            return is_array($account)
+                && in_array($account['type'] ?? null, self::CONTROL_PANEL_SERVER_TYPES, true);
+        }));
+    }
+
+    /**
+     * Check that a value is an http or https address, safe to open with a redirect.
+     *
+     * @param mixed $url
+     * @return bool
+     */
+    public static function isWebUrl($url): bool
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+
+        return in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    }
+
+    /**
+     * Check that a hosting account belongs to the PanelAlpha service.
+     *
+     * @param array $serverAccounts The "server_accounts" list of a PanelAlpha service.
+     * @param int $accountId
+     * @return bool
+     */
+    public static function serviceHasServerAccount(array $serverAccounts, int $accountId): bool
+    {
+        foreach ($serverAccounts as $account) {
+            if (is_array($account) && isset($account['id']) && (int) $account['id'] === $accountId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Save an addon custom field value.
      *
      * @param int $addonId
@@ -320,7 +374,7 @@ class Helper
                 ...$configurableOptions,
                 'sites',
             ];
-            if ($plan['server_assign_rule'] !== 'specific_server') {
+            if (self::planOffersServerLocation($plan)) {
                 $availableConfigurableOptions[] = 'server_location';
             }
 
@@ -532,6 +586,126 @@ class Helper
     }
 
     /**
+     * Get the servers a plan can offer as Location.
+     *
+     * The decision uses the plan's server group, not a list of rule names, so a new
+     * group rule (for example least_load) gets real servers too. A specific_server
+     * plan always places the service on its own server, so it offers no choice.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return list<array{id: int, name: string}> Empty when the plan offers no Location.
+     */
+    public static function getPlanLocationServers(array $plan): array
+    {
+        if (($plan['server_assign_rule'] ?? null) === 'specific_server') {
+            return [];
+        }
+
+        $group = $plan['hosting_server_group'] ?? null;
+        if (!is_array($group)) {
+            return [];
+        }
+
+        $servers = $group['servers'] ?? null;
+        if (!is_array($servers)) {
+            return [];
+        }
+
+        $locationServers = [];
+        foreach ($servers as $server) {
+            if (!is_array($server)) {
+                continue;
+            }
+
+            $id = $server['id'] ?? null;
+            if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+                continue;
+            }
+
+            $id = (int) $id;
+            if ($id <= 0) {
+                continue;
+            }
+
+            $locationServers[] = [
+                'id' => $id,
+                'name' => (string) ($server['name'] ?? ''),
+            ];
+        }
+
+        return $locationServers;
+    }
+
+    /**
+     * Whether the plan offers the Location configurable option.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return bool
+     */
+    public static function planOffersServerLocation(array $plan): bool
+    {
+        return self::getPlanLocationServers($plan) !== [];
+    }
+
+    /**
+     * Get the Location sub option names for a plan, in "id|name" format.
+     *
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return list<string>
+     */
+    public static function getServerLocationSubOptionNames(array $plan): array
+    {
+        return array_map(
+            static fn (array $server) => $server['id'] . '|' . $server['name'],
+            self::getPlanLocationServers($plan)
+        );
+    }
+
+    /**
+     * Get the sub option names that are no longer current.
+     *
+     * Used to hide old choices (sample values, renamed or removed servers). WHMCS
+     * services point at sub option IDs, so these are hidden, never deleted.
+     *
+     * @param list<string> $existingNames
+     * @param list<string> $currentNames
+     * @return list<string>
+     */
+    public static function getStaleSubOptionNames(array $existingNames, array $currentNames): array
+    {
+        return array_values(array_filter(
+            $existingNames,
+            static fn ($name) => !in_array($name, $currentNames, true)
+        ));
+    }
+
+    /**
+     * Keep a chosen server ID only when the plan offers it as Location.
+     *
+     * The panel uses a known server ID even when it is not in the plan's group, so an
+     * ID from an old product option or a location label must be dropped here. With
+     * null the panel's plan rule picks the server.
+     *
+     * @param int|null $serverId
+     * @param array<string, mixed> $plan PanelAlpha plan from the API.
+     * @return int|null
+     */
+    public static function filterServerLocationForPlan(?int $serverId, array $plan): ?int
+    {
+        if ($serverId === null) {
+            return null;
+        }
+
+        foreach (self::getPlanLocationServers($plan) as $server) {
+            if ($server['id'] === $serverId) {
+                return $serverId;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Strip the label from a "value|label" option value.
      *
      * @param mixed $value
@@ -586,5 +760,72 @@ class Helper
         );
 
         return array_map([self::class, 'normalizeConfigurableOptionValue'], $filtered);
+    }
+
+    /**
+     * Location options for a WP Cloud product, built from the server config answer.
+     *
+     * Accepts the Engine answer (`{enabled, data: [{text, value}]}`), a flat list of items,
+     * or anything else (empty list). Returns "<value>|<text>" strings in server order.
+     *
+     * @param array<string, mixed> $serverConfig
+     * @return string[]
+     */
+    public static function geoAffinityOptions(array $serverConfig): array
+    {
+        $geoAffinity = $serverConfig['geo_affinity'] ?? null;
+        if (!is_array($geoAffinity)) {
+            return [];
+        }
+
+        if (array_key_exists('data', $geoAffinity)) {
+            if (($geoAffinity['enabled'] ?? null) === false) {
+                return [];
+            }
+            $items = $geoAffinity['data'];
+            if (!is_array($items)) {
+                return [];
+            }
+        } else {
+            $items = $geoAffinity;
+        }
+
+        $options = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $value = $item['value'] ?? null;
+            $text = $item['text'] ?? null;
+            if (!is_string($value) || !preg_match('/^[a-z]{3}$/i', $value)) {
+                continue;
+            }
+            if (!is_string($text)) {
+                continue;
+            }
+            $text = trim(str_replace(',', '', $text));
+            if ($text === '') {
+                continue;
+            }
+            $options[] = $value . '|' . $text;
+        }
+
+        return $options;
+    }
+
+    /**
+     * True when a WHMCS dropdown "Options" string holds at least one entry with a real value.
+     * An entry is "value|label" or just "value"; "|,|" is not real.
+     */
+    public static function hasRealDropdownOption(string $fieldOptions): bool
+    {
+        foreach (explode(',', $fieldOptions) as $entry) {
+            $value = trim(explode('|', $entry, 2)[0]);
+            if ($value !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

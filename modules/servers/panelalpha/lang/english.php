@@ -20,6 +20,10 @@ $_LANG['aa']['product']['module_settings']['plan_settings']['email_server']['tit
 $_LANG['aa']['product']['module_settings']['mode']['basic'] = 'Switch to Basic Mode';
 $_LANG['aa']['product']['module_settings']['mode']['advanced'] = 'Switch to Advanced Mode';
 
+$_LANG['aa']['product']['onboarding']['name']['simple'] = 'Simple';
+$_LANG['aa']['product']['onboarding']['description']['simple'] = 'The fastest way for customers to start their website: minimal steps, an optional onboarding solution (for example Extendify) and an action after the site is created. The order form asks for a domain only when the plan is set to ask for one.';
+$_LANG['aa']['product']['onboarding']['name']['advanced'] = 'Advanced';
+$_LANG['aa']['product']['onboarding']['description']['advanced'] = 'The full WordPress installation form with theme selection and all setup fields (language, database and admin details). The order form always asks for a domain.';
 $_LANG['aa']['product']['onboarding']['name']['quick'] = 'Quick';
 $_LANG['aa']['product']['onboarding']['description']['quick'] = 'Optimized for the user experience, similar to popular website builders. After purchasing a simple plan without a domain, the user will be presented with a quick choice of a theme and a site name. Their site will then be created under a temporary subdomain, which they can change later with a simple CNAME setup.';
 $_LANG['aa']['product']['onboarding']['name']['standard'] = 'Standard';
@@ -101,6 +105,8 @@ $_LANG['aa']['product']['assign_rule']['name']['random'] = 'Random Server';
 $_LANG['aa']['product']['assign_rule']['description']['random'] = 'Service will be set up on custom server selected from the specified server group.';
 $_LANG['aa']['product']['assign_rule']['name']['least_accounts'] = 'Least Accounts';
 $_LANG['aa']['product']['assign_rule']['description']['least_accounts'] = 'Service will be set up on the server with the smallest number of accounts among the specified group of servers.';
+$_LANG['aa']['product']['assign_rule']['name']['least_load'] = 'Least Load';
+$_LANG['aa']['product']['assign_rule']['description']['least_load'] = 'Service will be set up on the server with the lowest RAM and CPU usage among the specified group of servers.';
 
 $_LANG['aa']['product']['module_settings']['product_settings']['title'] = 'Product Settings';
 $_LANG['aa']['product']['module_settings']['product_settings']['automatic_instance_provisioning']['title'] = 'Automatic Instance Provisioning';

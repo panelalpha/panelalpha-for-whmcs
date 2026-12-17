@@ -39,6 +39,22 @@ use Illuminate\Support\Collection as SupportCollection;
 class Product extends Model
 {
     /**
+     * Onboarding methods a PanelAlpha plan stores (config.onboarding.method), mapped to the two modes
+     * of the panel. "standard", "quick" and "super_quick" are the names older plans still carry; the
+     * labels are what module versions up to 1.7.0 saved in configoption6.
+     */
+    private const ONBOARDING_MODES = [
+        'simple' => 'simple',
+        'advanced' => 'advanced',
+        'standard' => 'advanced',
+        'quick' => 'simple',
+        'super_quick' => 'simple',
+        'super quick' => 'simple',
+        'schnell' => 'simple',
+        'super schnell' => 'simple',
+    ];
+
+    /**
      * @var string
      */
     protected $table = 'tblproducts';
@@ -275,30 +291,42 @@ class Product extends Model
      */
     public function setShowDomainOption(): void
     {
-        if (!$this->isAutomaticInstallInstanceEnabled()) {
-            $this->showdomainoptions = 0;
-            $this->save();
-            return;
-        }
+        $mode = $this->getOnboardingMode();
 
-        $onboardingType = $this->getOnboardingType();
-        $onboardingAskForDomain = $this->getOnboardingAskForDomain();
+        // The advanced form always asks for the domain; the simple one only when the plan says so
+        // (Client Area: src/views/onboarding/onboarding-service.ts, asksForDomain()).
+        $showDomain = $this->isAutomaticInstallInstanceEnabled()
+            && ($mode === 'advanced' || ($mode === 'simple' && $this->asksForDomainOnOnboarding()));
 
-        if ($onboardingType === 'Standard') {
-            $this->showdomainoptions = 1;
-            $this->save();
-            return;
-        }
-
-        if (($onboardingType === 'Quick' || $onboardingType === 'Super Quick')
-            && $onboardingAskForDomain === 'on') {
-            $this->showdomainoptions = 1;
-            $this->save();
-            return;
-        }
-
-        $this->showdomainoptions = 0;
+        $this->showdomainoptions = $showDomain ? 1 : 0;
         $this->save();
+    }
+
+    /**
+     * The plan's onboarding as "simple" or "advanced", or null when configoption6 holds an unknown value.
+     *
+     * configoption6 holds the plan's onboarding method. Module versions up to 1.7.0 saved the label shown
+     * on the settings page instead ("Standard", "Quick", "Super Quick", or the German labels), so those
+     * are accepted too.
+     *
+     * @return string|null
+     */
+    public function getOnboardingMode(): ?string
+    {
+        $type = strtolower(trim((string) $this->getOnboardingType()));
+
+        return self::ONBOARDING_MODES[$type] ?? null;
+    }
+
+    /**
+     * Whether the simple onboarding asks for a domain (configoption7). Older versions saved the plan's
+     * raw value ("1") when the plan was not changed on the settings page, so "1" counts as well.
+     *
+     * @return bool
+     */
+    public function asksForDomainOnOnboarding(): bool
+    {
+        return in_array($this->getOnboardingAskForDomain(), ['on', '1', 'true'], true);
     }
 
     /**
@@ -372,7 +400,7 @@ class Product extends Model
     }
 
     /**
-     * @return string|null Onboarding type (configoption6), for example "Standard" or "Quick".
+     * @return string|null Onboarding method (configoption6), for example "simple" or "advanced".
      */
     public function getOnboardingType(): ?string
     {

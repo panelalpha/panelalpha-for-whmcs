@@ -27,6 +27,8 @@ class CreateAccountProvisioningTest extends TestCase
             . '\CreateAccountProvisioningFixture::$userByEmailPayload = $cfg[\'userByEmailPayload\'] ?? [];'
             . '\CreateAccountProvisioningFixture::$customFieldValues = $cfg[\'customFieldValues\'] ?? [];'
             . '\CreateAccountProvisioningFixture::$clientPanelalphaServices = $cfg[\'clientPanelalphaServices\'] ?? [];'
+            . '\CreateAccountProvisioningFixture::$planPayload = $cfg[\'planPayload\'] ?? null;'
+            . '\CreateAccountProvisioningFixture::$serversPayload = $cfg[\'serversPayload\'] ?? [];'
             . '$service = new \WHMCS\Module\Server\PanelAlpha\Models\Service();'
             . '$service->id = (int) ($cfg[\'serviceId\'] ?? 100);'
             . '$service->product = new \WHMCS\Module\Server\PanelAlpha\Models\Product();'
@@ -310,5 +312,83 @@ class CreateAccountProvisioningTest extends TestCase
         $this->assertSame('success', $out['result']);
         $this->assertSame(0, $this->apiMethodCount($out['apiCalls'], 'createUser'));
         $this->assertSame('42', $out['customFieldValues'][305]['User ID']);
+    }
+
+    /**
+     * Servers the panel lists. Server 9 is a real server but not in the plan's group.
+     *
+     * @var list<array{id: int, name: string}>
+     */
+    private const PANEL_SERVERS = [
+        ['id' => 7, 'name' => 'Node A'],
+        ['id' => 8, 'name' => 'Node B'],
+        ['id' => 9, 'name' => 'Node C'],
+    ];
+
+    /** @return array<string, mixed> */
+    private static function locationPlan(?string $rule, bool $withGroup): array
+    {
+        return [
+            'server_assign_rule' => $rule,
+            'server_group_id' => $withGroup ? 2 : null,
+            'hosting_server_group' => $withGroup
+                ? [
+                    'id' => 2,
+                    'name' => 'Group',
+                    'server_type' => 'shared',
+                    'is_dedicated' => false,
+                    'servers' => [
+                        ['id' => 7, 'name' => 'Node A'],
+                        ['id' => 8, 'name' => 'Node B'],
+                    ],
+                ]
+                : null,
+        ];
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>, 1: string|null, 2: int|null}>
+     */
+    public function serverLocationProvider(): array
+    {
+        return [
+            'least_load, group server chosen' => [self::locationPlan('least_load', true), '8|Node B', 8],
+            'least_load, old placeholder chosen' => [self::locationPlan('least_load', true), '1|Location 1', null],
+            'least_load, server outside the group chosen' => [self::locationPlan('least_load', true), '9|Node C', null],
+            'specific_server, group server chosen' => [self::locationPlan('specific_server', true), '7|Node A', null],
+            'no group, server chosen' => [self::locationPlan('least_load', false), '7|Node A', null],
+            'random, no location chosen' => [self::locationPlan('random', true), null, null],
+        ];
+    }
+
+    /**
+     * @dataProvider serverLocationProvider
+     * @param array<string, mixed> $plan
+     */
+    public function testCreateServiceGetsOnlyAServerOfThePlanGroup(array $plan, ?string $location, ?int $expected): void
+    {
+        $params = $this->createParams(310, 30, 4, 'location@example.com');
+        if ($location !== null) {
+            $params['configoptions']['server_location'] = $location;
+        }
+
+        $out = $this->runCreateAccount(
+            [
+                'serviceId' => 310,
+                'planPayload' => $plan,
+                // With no group the panel lists every server, so one list fits all cases.
+                'serversPayload' => self::PANEL_SERVERS,
+            ],
+            $params
+        );
+
+        $this->assertSame('success', $out['result']);
+        $createServiceCalls = array_values(array_filter(
+            $out['apiCalls'],
+            static fn (array $call) => $call['method'] === 'createService'
+        ));
+        $this->assertCount(1, $createServiceCalls);
+        // createService(userId, planId, instanceLimit, serverLocation, hostingAccountConfig)
+        $this->assertSame($expected, $createServiceCalls[0]['args'][3]);
     }
 }

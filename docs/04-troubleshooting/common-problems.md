@@ -25,6 +25,14 @@ The client tried to upgrade a trial that is registered to another email. See [Tr
 **"Service from PanelAlpha not found." when creating a product addon.**
 The main service does not exist in PanelAlpha yet. Create the main service first.
 
+## Order form location
+
+**"Could not read the locations of PanelAlpha server #N: ..."**
+The module could not get the server settings from PanelAlpha when you selected **Show Location On Order Form**. The text after the colon is the reason. Check that the server is reachable and healthy in PanelAlpha, then select the button again.
+
+**"PanelAlpha server #N offers no locations for the order form."**
+The server of the plan returned no locations. Either the plan uses a server that is not WP Cloud, or the WP Cloud account has no datacenters. Check the plan and the server in PanelAlpha, then select the button again.
+
 ## Billing and invoices
 
 **WHMCS activity log entries about a "legacy panel".**

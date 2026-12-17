@@ -48,11 +48,13 @@
       <div class="pa-form-row">
         <div class="pa-form-control pa-form-control--full">
 
-          <input type="hidden" name="configoption[6]" value=""/>
+          <!-- ONBOARDING METHOD (the plan's key, for example "simple" or "advanced") -->
+          <input type="hidden" name="configoption[6]" id="onboarding-method"
+                 value="{$selectedPlan['config']['onboarding']['method']}"/>
 
           <!-- ASK FOR DOMAIN ON ONBOARDING -->
           <input type="hidden" name="configoption[7]" id="onboarding-ask-for-domain"
-                 value="{$selectedPlan['config']['onboarding']['ask_for_domain']}"/>
+                 value="{if $selectedPlan['config']['onboarding']['ask_for_domain']}on{/if}"/>
 
           <!-- ADVANCED MODE STATE -->
           <input type="hidden" name="configoption[11]" id="advanced-mode-state"
@@ -88,7 +90,7 @@
             {else}
               <div id="server" class="plan-settings-cell-value" style="margin-bottom: 6px;">
                 <span class="plan-settings">{{$LANG['aa']['product']['module_settings']['plan_settings']['server_group']['title']}}:</span>
-                <span id="server-group">{{$LANG['aa']['product']['assign_rule']['all_servers']}}</span>
+                <span id="server-group">{{$LANG['aa']['product']['server_group']['all']}}</span>
                 <span style="margin-left: 4px;">
                   <span>(</span>
                   <span>{{$LANG['aa']['product']['assign_rule']['text']}}:</span>

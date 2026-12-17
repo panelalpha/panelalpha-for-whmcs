@@ -381,6 +381,10 @@ function panelalpha_CreateAccount(array $params): string
 
         $instanceLimit = Helper::getInstanceLimit($params);
         $serverLocation = Helper::getServerLocation($params, $servers);
+        // Send only a server of the plan's group. An old product option or a location
+        // label can point at another server, and the panel would use it. With null
+        // the panel's plan rule places the service.
+        $serverLocation = Helper::filterServerLocationForPlan($serverLocation, $plan);
         $hostingAccountConfig = Helper::getHostingAccountConfig($params);
 
         $panelAlphaService = $api->createService($panelAlphaUser['id'], $planId, $instanceLimit, $serverLocation, $hostingAccountConfig);
@@ -789,13 +793,24 @@ function panelalpha_AdminServicesTabFields($params): array
             $service = Service::find($params['serviceid']);
             $server = $service->serverModel;
             $userId = Helper::getCustomField($service->id, 'User ID');
+            $panelAlphaServiceId = Helper::getCustomField($service->id, 'Service ID');
             $accountId = (int) $_REQUEST['account_id'];
 
             $api = PanelAlphaApi::fromModel($server);
-            $result = $api->getControlPanelSsoUrl($accountId, $userId);
 
-            if (!empty($result['url'])) {
-                header("Location: {$result['url']}");
+            // The admin route does not know the client, so only accounts of this service are allowed.
+            $panelAlphaService = $panelAlphaServiceId ? $api->getService((int) $panelAlphaServiceId) : [];
+            if (!Helper::serviceHasServerAccount($panelAlphaService['server_accounts'] ?? [], $accountId)) {
+                echo 'PanelAlpha: this hosting account does not belong to the service.';
+                exit();
+            }
+
+            $result = $api->getControlPanelSsoUrl($accountId, $userId !== null ? (int) $userId : null);
+
+            // Only a web address may be opened; the URL comes from the control panel driver.
+            $loginUrl = $result['url'] ?? '';
+            if (Helper::isWebUrl($loginUrl)) {
+                header("Location: {$loginUrl}");
                 exit();
             }
             echo 'PanelAlpha: the control panel did not return a login link.';
@@ -823,10 +838,9 @@ function panelalpha_AdminServicesTabFields($params): array
         $api = PanelAlphaApi::fromModel($server);
         $panelAlphaService = $api->getService($panelAlphaServiceId);
 
-        $serverType = $panelAlphaService['plan']['server_type'] ?? null;
-        $supportedTypes = ['cpanel', 'directadmin', 'plesk'];
-        $serverAccounts = $panelAlphaService['server_accounts'] ?? [];
-        $showHostingSSO = in_array($serverType, $supportedTypes, true) && !empty($serverAccounts);
+        // Each account has its own server type; the plan's server type is not the rule.
+        $serverAccounts = Helper::filterControlPanelAccounts($panelAlphaService['server_accounts'] ?? []);
+        $showHostingSSO = !empty($serverAccounts);
     } catch (Exception $e) {
         $serverAccounts = [];
         $showHostingSSO = false;

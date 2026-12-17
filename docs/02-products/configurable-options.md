@@ -29,9 +29,19 @@ Which of these you get depends on the plan.
 | Access and network | SSH Access, Dedicated IPv4, Dedicated IPv6, Read Rate Limit, Write Rate Limit |
 | Plan and package | WHM Package, Package, Hosting Plan |
 
-When the plan places new accounts on a random server, or on the server with the fewest accounts, the **Location** option lists the servers of the plan's server group. In other cases it is created with sample values that you replace with your own.
+When the plan places new accounts on a server of its server group (a random server, the server with the fewest accounts, or the server with the lowest load), the **Location** option lists the servers of that group. A plan with a specific server, or with no server group, gets no **Location** option, and a location chosen for such a plan is ignored: the plan's rule picks the server. For the other plans, when a client chooses a location, the service is created on that server instead of the server the plan's rule would pick. If you change the plan's server group, select **Generate Configurable Options** again to update the list. Servers that are no longer in the group are hidden, not deleted.
 
 A number option (such as Number of Sites) is a field where the client types a whole number. A yes/no option (such as SSH Access) is a checkbox. The others are drop-down lists.
+
+## Show the location on the order form
+
+For a product with a WP Cloud plan, the **Show Location On Order Form** button creates a drop-down custom field named **Location** on the product. The module reads the locations (datacenters) from the PanelAlpha server of the plan and lists them as the options of the field. The field is required and shown on the order form.
+
+If you select the button again and the field already has real options, the module keeps it as it is. It does not overwrite options you changed.
+
+Earlier module versions could create the field with empty options. To repair such a field, select the button again. The module fills the empty field with the locations of the server. Other settings of the field stay the same.
+
+If the module cannot read the locations, it shows an error. See [Troubleshooting](../04-troubleshooting/common-problems.md).
 
 ## Number of sites and trials
 

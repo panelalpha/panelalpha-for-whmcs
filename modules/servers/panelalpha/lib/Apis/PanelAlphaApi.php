@@ -226,6 +226,8 @@ class PanelAlphaApi
             'theme' => $theme,
             'user_id' => $userId,
             'service_id' => $serviceId,
+            // Without it the panel makes a plain project, not a WordPress site.
+            'project_type' => 'wordpress',
         ];
 
         $this->request->setAction(__FUNCTION__);
@@ -580,19 +582,41 @@ class PanelAlphaApi
     }
 
     /**
-     * Get an SSO URL to the control panel of a server account, acting as the user.
+     * Get an SSO URL to the control panel of a server account.
+     *
+     * Calls the admin route first. A 1.x panel has no such route and answers 404. Only then, and only
+     * when a user ID is known, the old user route is called with the X-PanelAlpha-User header.
      *
      * @param int $serverAccountId
-     * @param int $userId PanelAlpha user ID.
+     * @param int|null $userId PanelAlpha user ID, used only for the fallback to 1.x panels.
      * @return array
      * @throws Exception
      */
-    public function getControlPanelSsoUrl(int $serverAccountId, int $userId): array
+    public function getControlPanelSsoUrl(int $serverAccountId, ?int $userId): array
     {
         $endpoint = 'server-accounts/' . $serverAccountId . '/control-panel-sso-url';
         $method = 'POST';
         $this->request->setAction(__FUNCTION__);
-        return $this->request->callUserApi($method, $endpoint, [], $userId);
+
+        try {
+            return $this->request->call($method, $endpoint);
+        } catch (Exception $e) {
+            if ($e->getCode() !== 404 || $userId === null) {
+                throw $e;
+            }
+        }
+
+        // Only a 404 gets here: a 1.x panel has no admin route.
+        try {
+            return $this->request->callUserApi($method, $endpoint, [], $userId);
+        } catch (Exception $fallback) {
+            // A panel that has the admin route but no such account answers 404 there, and a token cannot use
+            // the user route (401). The first 404 is the real reason, so show that one.
+            if ($fallback->getCode() === 401) {
+                throw $e;
+            }
+            throw $fallback;
+        }
     }
 
     /**

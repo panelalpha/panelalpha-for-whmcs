@@ -115,6 +115,49 @@ PHP
         $this->assertSame('Custom Basic Mode', $lang['aa']['product']['module_settings']['mode']['basic']);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function languageFileProvider(): array
+    {
+        return [
+            'english' => ['english'],
+            'german' => ['german'],
+        ];
+    }
+
+    /**
+     * The plan settings show the rule name and tooltip for a least_load plan,
+     * and "All Servers" for a plan with no server group.
+     *
+     * @dataProvider languageFileProvider
+     */
+    public function testLanguageFileDefinesPlanSettingsKeys(string $language): void
+    {
+        $lang = $this->loadLanguageFile($language);
+
+        $this->assertNonEmptyString($lang['aa']['product']['assign_rule']['name']['least_load'] ?? null, $language . ': aa.product.assign_rule.name.least_load');
+        $this->assertNonEmptyString($lang['aa']['product']['assign_rule']['description']['least_load'] ?? null, $language . ': aa.product.assign_rule.description.least_load');
+        $this->assertNonEmptyString($lang['aa']['product']['server_group']['all'] ?? null, $language . ': aa.product.server_group.all');
+    }
+
+    /**
+     * Loads one language file alone, without the English fallback of Lang::getLang().
+     */
+    private function loadLanguageFile(string $language): array
+    {
+        $_LANG = [];
+        require dirname(__DIR__, 2) . '/modules/servers/panelalpha/lang/' . $language . '.php';
+
+        return $_LANG;
+    }
+
+    private function assertNonEmptyString(mixed $value, string $key): void
+    {
+        $this->assertIsString($value, $key . ' is missing');
+        $this->assertNotSame('', trim($value), $key . ' is empty');
+    }
+
     private function removeDirectory(string $dir): void
     {
         if (!is_dir($dir)) {

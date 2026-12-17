@@ -54,6 +54,8 @@
 
 			// Onboarding
 			const onboardingType = selectedOption.data('onboarding_type');
+			// configoption[6] stores the plan's method key, never the translated label.
+			$('#onboarding-method').val(onboardingType ?? '');
 			$('#onboarding-name').html(getLangText(`aa.product.onboarding.name.${onboardingType}`));
 			$('#onboarding-description').attr('data-original-title', getLangText(`aa.product.onboarding.description.${onboardingType}`));
 
@@ -67,7 +69,7 @@
 			if (serverGroupName) {
 				$('#server-group').html(serverGroupName);
 			} else {
-				$('#server-group').html(getLangText(`aa.product.server_group.name.all`));
+				$('#server-group').html(getLangText(`aa.product.server_group.all`));
 			}
 
 			const serverAssignRule = selectedOption.data('server_assign_rule');
@@ -260,18 +262,6 @@
 			updateHostingAccountConfigJSON();
 		});
 
-		// configoption[6] stores the onboarding type, so keep it in sync with the label shown for the plan.
-		const onboardingType = $('#onboarding-name');
-		$('[name="configoption[6]"]').val(onboardingType.text());
-
-		// DOMSubtreeModified is no longer fired by current browsers, so watch the label instead.
-		if (onboardingType.length && !onboardingType.data('panelalphaObserver')) {
-			const observer = new MutationObserver(function () {
-				$('[name="configoption[6]"]').val(onboardingType.text());
-			});
-			observer.observe(onboardingType[0], { childList: true, characterData: true, subtree: true });
-			onboardingType.data('panelalphaObserver', observer);
-		}
 		selectElement.trigger('change.panelalpha');
 	}
 
