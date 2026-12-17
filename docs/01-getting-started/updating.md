@@ -15,9 +15,9 @@ Read the notes below for the version you install before you update.
 ## Version 1.8.0
 
 - **Location works for plans that use the server with the lowest load.** The **Location** option now lists the servers of the plan's server group also when the plan places new accounts on the server with the lowest load.
-- **Repair step: generate the configurable options again.** On every PanelAlpha product that has a **Location** option, open the **Module Settings** tab and select **Generate Configurable Options** once. The sample values `Location 1` and `Location 2` and servers that are no longer in the plan's server group are hidden. Nothing is deleted. See [Configurable options](../02-products/configurable-options.md).
+- **Repair step: generate the configurable options again.** On every PanelAlpha product that has a **Location** option, open the **Module Settings** tab and select **Generate Configurable Options** once. The sample values `Location 1` and `Location 2`, servers that are no longer in the plan's server group, and choices you added by hand are hidden. Nothing is deleted. See [Configurable options](../02-products/configurable-options.md).
 - **No Location for a specific server or no server group.** A plan with a specific server, or with no server group, no longer offers **Location**. Generating the configurable options again hides it.
-- **Locations outside the server group are ignored.** When a service is created, a **Location** that is not a server of the plan's server group is ignored, and the plan's rule picks the server. This also applies to Location choices you added by hand.
+- **Locations outside the server group are ignored.** When a service is created, a **Location** that is not a server of the plan's server group is ignored, and the plan's rule picks the server. This also applies to Location choices you added by hand, and to a plan with no server group: the plan's rule picks the server, so a chosen location is not used.
 
 ## Version 1.7.0
 
