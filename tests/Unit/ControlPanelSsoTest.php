@@ -120,6 +120,65 @@ class ControlPanelSsoTest extends TestCase
         $this->assertCount(1, $this->sent);
     }
 
+    public function testNotFoundThenUnauthenticatedShowsTheFirstError(): void
+    {
+        // The admin route answers 404 (no such account), the user route answers 401 for an admin token.
+        $api = $this->makeApi([
+            [404, '{"message":"No query results"}'],
+            [401, '{"message":"Unauthenticated."}'],
+        ]);
+
+        try {
+            $api->getControlPanelSsoUrl(7, 42);
+            $this->fail('Expected an exception.');
+        } catch (\Exception $e) {
+            $this->assertSame('No query results', $e->getMessage());
+            $this->assertSame(404, $e->getCode());
+        }
+
+        $this->assertCount(2, $this->sent);
+    }
+
+    public function testFallbackErrorOtherThanUnauthenticatedIsShown(): void
+    {
+        $api = $this->makeApi([
+            [404, '{"message":"Not Found"}'],
+            [422, '{"message":"Control panel login is not available."}'],
+        ]);
+
+        try {
+            $api->getControlPanelSsoUrl(7, 42);
+            $this->fail('Expected an exception.');
+        } catch (\Exception $e) {
+            $this->assertSame('Control panel login is not available.', $e->getMessage());
+            $this->assertSame(422, $e->getCode());
+        }
+    }
+
+    /**
+     * @dataProvider webUrlProvider
+     */
+    public function testOnlyWebAddressesAreOpened($url, bool $expected): void
+    {
+        $this->assertSame($expected, Helper::isWebUrl($url));
+    }
+
+    public static function webUrlProvider(): array
+    {
+        return [
+            'https' => ['https://cp.example:2083/cpsess1/login/?session=a', true],
+            'http' => ['http://cp.example/login', true],
+            'upper case scheme' => ['HTTPS://cp.example/login', true],
+            'javascript' => ['javascript:alert(1)', false],
+            'data' => ['data:text/html,x', false],
+            'ftp' => ['ftp://cp.example/', false],
+            'no scheme' => ['//cp.example/login', false],
+            'empty' => ['', false],
+            'null' => [null, false],
+            'array' => [['https://cp.example'], false],
+        ];
+    }
+
     public function testNotFoundWithoutUserIdIsRethrown(): void
     {
         $api = $this->makeApi([[404, '{"message":"Not Found"}']]);

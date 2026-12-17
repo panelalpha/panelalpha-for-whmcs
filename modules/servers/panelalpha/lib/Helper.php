@@ -179,6 +179,21 @@ class Helper
     }
 
     /**
+     * Check that a value is an http or https address, safe to open with a redirect.
+     *
+     * @param mixed $url
+     * @return bool
+     */
+    public static function isWebUrl($url): bool
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+
+        return in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    }
+
+    /**
      * Check that a hosting account belongs to the PanelAlpha service.
      *
      * @param array $serverAccounts The "server_accounts" list of a PanelAlpha service.

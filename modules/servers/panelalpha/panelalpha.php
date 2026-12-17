@@ -803,8 +803,10 @@ function panelalpha_AdminServicesTabFields($params): array
 
             $result = $api->getControlPanelSsoUrl($accountId, $userId !== null ? (int) $userId : null);
 
-            if (!empty($result['url'])) {
-                header("Location: {$result['url']}");
+            // Only a web address may be opened; the URL comes from the control panel driver.
+            $loginUrl = $result['url'] ?? '';
+            if (Helper::isWebUrl($loginUrl)) {
+                header("Location: {$loginUrl}");
                 exit();
             }
             echo 'PanelAlpha: the control panel did not return a login link.';

@@ -604,7 +604,17 @@ class PanelAlphaApi
             }
         }
 
-        return $this->request->callUserApi($method, $endpoint, [], $userId);
+        // Only a 404 gets here: a 1.x panel has no admin route.
+        try {
+            return $this->request->callUserApi($method, $endpoint, [], $userId);
+        } catch (Exception $fallback) {
+            // A panel that has the admin route but no such account answers 404 there, and a token cannot use
+            // the user route (401). The first 404 is the real reason, so show that one.
+            if ($fallback->getCode() === 401) {
+                throw $e;
+            }
+            throw $fallback;
+        }
     }
 
     /**
