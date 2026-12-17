@@ -226,6 +226,8 @@ class PanelAlphaApi
             'theme' => $theme,
             'user_id' => $userId,
             'service_id' => $serviceId,
+            // Without it the panel makes a plain project, not a WordPress site.
+            'project_type' => 'wordpress',
         ];
 
         $this->request->setAction(__FUNCTION__);

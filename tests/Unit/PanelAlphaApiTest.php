@@ -275,4 +275,31 @@ class PanelAlphaApiTest extends TestCase
         $this->assertSame(['id' => 1], $api->createService(1, 2, null, null, null));
         $this->assertSame(60, $requestMock->curl->getRequestTimeout());
     }
+
+    public function testCreateInstanceAsksForAWordPressSite()
+    {
+        $api = new PanelAlphaApi(['serverhostname' => 'example.com', 'serveraccesshash' => 'token']);
+
+        $requestMock = Mockery::mock(Request::class);
+        $requestMock->curl = new \WHMCS\Module\Server\PanelAlpha\Curl();
+        $requestMock->shouldReceive('setAction')->with('createInstance')->once();
+        $requestMock->shouldReceive('call')
+            ->with('POST', 'instances', [
+                'name' => 'My Blog',
+                'domain' => 'blog.example.com',
+                'theme' => 'astra',
+                'user_id' => 2,
+                'service_id' => 1,
+                'project_type' => 'wordpress',
+            ])
+            ->once()
+            ->andReturn(['data' => ['domain' => 'blog.example.com']]);
+
+        $reflection = new ReflectionClass($api);
+        $property = $reflection->getProperty('request');
+        $property->setAccessible(true);
+        $property->setValue($api, $requestMock);
+
+        $this->assertSame(['data' => ['domain' => 'blog.example.com']], $api->createInstance('blog.example.com', 'My Blog', 'astra', 1, 2));
+    }
 }
