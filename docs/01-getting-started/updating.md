@@ -12,7 +12,7 @@ Updating replaces the module files with a newer version. Your servers, products 
 
 Read the notes below for the version you install before you update.
 
-## Version 1.8.0
+## Version 1.7.1
 
 - **Location works for plans that use the server with the lowest load.** The **Location** option now lists the servers of the plan's server group also when the plan places new accounts on the server with the lowest load.
 - **Repair step: generate the configurable options again.** On every PanelAlpha product that has a **Location** option, open the **Module Settings** tab and select **Generate Configurable Options** once. The sample values `Location 1` and `Location 2`, servers that are no longer in the plan's server group, and choices you added by hand are hidden. Nothing is deleted. See [Configurable options](../02-products/configurable-options.md).

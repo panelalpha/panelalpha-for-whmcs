@@ -47,7 +47,7 @@ HTML;
         'name' => 'PanelAlpha WordPress Hosting For WHMCS',
         'description' => 'PanelAlpha WordPress Hosting For WHMCS will let you complete all essential tasks in the provisioning and management of WordPress websites without leaving your WHMCS system.',
         'author' => 'PanelAlpha',
-        'version' => '1.7.0',
+        'version' => '1.7.1',
         'fields' => [
             'api_token' => [
                 'FriendlyName' => 'API Token',
